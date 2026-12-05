@@ -302,7 +302,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display text-lg sm:text-xl font-bold text-white group-hover:text-goldLight transition-colors">Martingale Rule</h3>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">8 Firms</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">9 Firms</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                                     Avoid strict martingale / grid position-sizing restrictions across top prop firms.
@@ -321,7 +321,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display text-lg sm:text-xl font-bold text-white group-hover:text-goldLight transition-colors">Consistency Rule</h3>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">8 Firms</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">9 Firms</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                                     Trade big news or asymmetric setups without daily profit-cap penalties.
@@ -340,7 +340,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display text-lg sm:text-xl font-bold text-white group-hover:text-goldLight transition-colors">1-Minute SL Rule</h3>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">4 Firms</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">5 Firms</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                                     Ideal for fast scalpers who don't want mandatory 1-minute stop-loss placement delays.
@@ -359,7 +359,7 @@
                             <div>
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-display text-lg sm:text-xl font-bold text-white group-hover:text-goldLight transition-colors">Risk Per Trade</h3>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold/20 text-goldLight">Fast Track</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold/20 text-goldLight">2 Firms</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">
                                     Avoid rigid per-trade risk caps with dedicated high-flexibility execution.
@@ -378,10 +378,10 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="font-display text-lg sm:text-xl font-extrabold text-white group-hover:text-goldLight transition-colors">All of These</h3>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold text-matte">Maximum Freedom • 2 Firms</span>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold text-matte">Maximum Freedom • 3 Firms</span>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                                    Show only elite Prop Firms that bypass Martingale, Consistency, 1-Minute SL, and Risk Per Trade restrictions together.
+                                    Show only elite Prop Firms (including Earn2Trade Futures exception) that bypass Martingale, Consistency, 1-Minute SL, and Risk Per Trade restrictions together.
                                 </p>
                             </div>
                         </div>
@@ -866,7 +866,7 @@
             `;
         }
 
-        // Complete Prop Firm Guides Data (All 10 Guides)
+        // Complete Prop Firm Guides Data (All 11 Guides)
         const PROP_FIRM_GUIDES = {
             legionfunding: {
                 title: 'Legion Funding: 5 Account Models, Trading Objectives & Payouts',
@@ -2048,7 +2048,7 @@
             document.body.style.overflow = '';
         }
 
-        // Exact Rule-to-PropFirm Dataset transcribed from user's specification
+        // Exact Rule-to-PropFirm Dataset (Earn2Trade Futures exception included in ALL 5 rule options)
         const RULES_DATA = {
             martingale: {
                 title: 'Martingale Rule',
@@ -2062,7 +2062,7 @@
                     { name: 'Blueberry Funded', account: '1-Step, 2-Step & Instant Access', guideId: 'blueberry' },
                     { name: 'The Funded Room', account: '1-Step & 2-Step Evaluation Plans', guideId: 'thefundedroom' },
                     { name: 'Alpha Capital Group', account: 'Alpha Direct Instant Qualified Plan', guideId: 'alphacapital' },
-                    { name: 'Earn2Trade (Futures)', account: 'TCP, Gauntlet Mini & Access Plan (50% OFF)', guideId: 'earn2trade' }
+                    { name: 'Earn2Trade (Futures)', account: 'Futures Exception • TCP, Gauntlet Mini & Access (50% OFF)', guideId: 'earn2trade' }
                 ]
             },
             consistency: {
@@ -2077,7 +2077,7 @@
                     { name: 'Instant Funding', account: '1-Phase & 2-Phase (1, 2) Challenges', guideId: 'instantfunding' },
                     { name: 'The Funded Room', account: '1-Step & 2-Step (1, 2) Evaluations', guideId: 'thefundedroom' },
                     { name: 'The Funded Firm', account: '1-Step & 2-Step (1, 2) Accounts' },
-                    { name: 'Earn2Trade (Futures)', account: 'No Consistency Rule Once Funded / LiveSim (50% OFF)', guideId: 'earn2trade' }
+                    { name: 'Earn2Trade (Futures)', account: 'Futures Exception • No Consistency Rule Funded / LiveSim (50% OFF)', guideId: 'earn2trade' }
                 ]
             },
             oneMinuteSL: {
@@ -2088,7 +2088,7 @@
                     { name: 'Funding Pips', account: 'All Evaluation Models', guideId: 'fundingpips' },
                     { name: 'The Funded Room', account: '1-Step & 2-Step Evaluations', guideId: 'thefundedroom' },
                     { name: 'Alpha Capital Group', account: 'Alpha Direct Plan', guideId: 'alphacapital' },
-                    { name: 'Earn2Trade (Futures)', account: 'TCP, Gauntlet Mini & Access Plan (50% OFF)', guideId: 'earn2trade' }
+                    { name: 'Earn2Trade (Futures)', account: 'Futures Exception • TCP, Gauntlet Mini & Access (50% OFF)', guideId: 'earn2trade' }
                 ]
             },
             riskPerTrade: {
@@ -2096,7 +2096,7 @@
                 shortName: '4. Risk Per Trade',
                 firms: [
                     { name: 'Legion Funding (Fast Track)', account: 'Dedicated Fast Track Model (From $9)', isPartner: true, guideId: 'legionfunding' },
-                    { name: 'Earn2Trade (Futures)', account: 'TCP, Gauntlet Mini & Access (No Per-Trade % Cap)', guideId: 'earn2trade' }
+                    { name: 'Earn2Trade (Futures)', account: 'Futures Exception • TCP, Gauntlet Mini & Access (50% OFF)', guideId: 'earn2trade' }
                 ]
             },
             allOfThese: {
@@ -2104,7 +2104,8 @@
                 shortName: '5. All of These',
                 firms: [
                     { name: 'Legion Funding', account: 'FINVEDA Official Partner • All-In-One Match', isPartner: true, guideId: 'legionfunding' },
-                    { name: 'The Funded Room', account: '1-Step & 2-Step Evaluations', guideId: 'thefundedroom' }
+                    { name: 'The Funded Room', account: '1-Step & 2-Step Evaluations', guideId: 'thefundedroom' },
+                    { name: 'Earn2Trade (Futures)', account: 'Futures Exception • None of These Rules Apply (50% OFF)', guideId: 'earn2trade' }
                 ]
             }
         };
