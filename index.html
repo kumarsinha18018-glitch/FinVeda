@@ -381,8 +381,8 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span id="price-nasdaq" class="block font-mono font-extrabold text-white text-sm sm:text-base transition-colors duration-300">21,480.25</span>
-                                <span id="change-nasdaq" class="inline-block text-[11px] font-bold text-emerald-400">+0.54%</span>
+                                <span id="price-nasdaq" class="block font-mono font-extrabold text-white text-sm sm:text-base transition-colors duration-300">Loading...</span>
+                                <span id="change-nasdaq" class="inline-block text-[11px] font-bold text-slate-400">Live Sync</span>
                             </div>
                         </div>
                     </div>
@@ -1682,9 +1682,9 @@
 
         // Live Market Prices Streamer (Real-Time WebSocket + API Sync for Gold, Bitcoin & NASDAQ 100)
         const liveMarketState = {
-            xau: { price: 2684.50, change: 0.68 },
-            btc: { price: 94250.00, change: 1.42 },
-            nasdaq: { price: 21480.25, change: 0.54 }
+            xau: { price: 0, change: 0 },
+            btc: { price: 0, change: 0 },
+            nasdaq: { price: 0, change: 0, liveLoaded: false }
         };
         let marketWs = null;
 
@@ -1732,58 +1732,69 @@
                 marketWs.onmessage = (event) => {
                     try {
                         const msg = JSON.parse(event.data);
-                        const d = msg.data;
+                        const d = msg?.data;
                         if (!d || !d.s) return;
-                        const lastPrice = parseFloat(d.c);
-                        const pctChange = parseFloat(d.P);
-                        if (d.s === 'BTCUSDT' && lastPrice > 0) {
-                            flashPriceUpdate('btc', lastPrice, pctChange, '$');
-                        } else if (d.s === 'PAXGUSDT' && lastPrice > 0) {
-                            flashPriceUpdate('xau', lastPrice, pctChange, '$');
+                        if (d.s === 'BTCUSDT') {
+                            flashPriceUpdate('btc', parseFloat(d.c), parseFloat(d.P), '$');
+                        } else if (d.s === 'PAXGUSDT') {
+                            flashPriceUpdate('xau', parseFloat(d.c), parseFloat(d.P), '$');
                         }
-                    } catch (e) {}
+                    } catch (err) {}
                 };
-                marketWs.onclose = () => setTimeout(startLiveMarketStream, 5000);
-            } catch (err) {}
+                marketWs.onclose = () => {
+                    setTimeout(startLiveMarketStream, 5000);
+                };
+            } catch (e) {}
         }
 
         async function fetchLiveMarketPrices() {
             try {
-                const [btcRes, paxgRes] = await Promise.all([
-                    fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT'),
-                    fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT')
-                ]);
-                if (btcRes.ok) {
-                    const b = await btcRes.json();
-                    flashPriceUpdate('btc', parseFloat(b.lastPrice), parseFloat(b.priceChangePercent), '$');
+                const cgRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&include_24hr_change=true');
+                if (cgRes.ok) {
+                    const cgData = await cgRes.json();
+                    if (cgData.bitcoin && liveMarketState.btc.price === 0) {
+                        flashPriceUpdate('btc', cgData.bitcoin.usd, cgData.bitcoin.usd_24h_change, '$');
+                    }
+                    if (cgData['pax-gold'] && liveMarketState.xau.price === 0) {
+                        flashPriceUpdate('xau', cgData['pax-gold'].usd, cgData['pax-gold'].usd_24h_change, '$');
+                    }
                 }
-                if (paxgRes.ok) {
-                    const g = await paxgRes.json();
-                    flashPriceUpdate('xau', parseFloat(g.lastPrice), parseFloat(g.priceChangePercent), '$');
-                }
-            } catch (err) {}
+            } catch (e) {}
 
             try {
-                const nqRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1m&range=1d');
-                if (nqRes.ok) {
-                    const nqData = await nqRes.json();
-                    const meta = nqData?.chart?.result?.[0]?.meta;
-                    if (meta && meta.regularMarketPrice) {
-                        const current = meta.regularMarketPrice;
-                        const prev = meta.chartPreviousClose || current;
-                        const chgPct = ((current - prev) / prev) * 100;
-                        flashPriceUpdate('nasdaq', current, chgPct, '');
-                    }
+                // Fetch exact real-time NASDAQ 100 (^NDX) via CORS-enabled proxy endpoints
+                const targetUrl = encodeURIComponent('https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?interval=1m&range=1d');
+                const proxyUrls = [
+                    `https://api.allorigins.win/raw?url=${targetUrl}`,
+                    `https://corsproxy.io/?${targetUrl}`
+                ];
+                for (const proxyUrl of proxyUrls) {
+                    try {
+                        const nqRes = await fetch(proxyUrl);
+                        if (nqRes.ok) {
+                            const nqData = await nqRes.json();
+                            const meta = nqData?.chart?.result?.[0]?.meta;
+                            if (meta && meta.regularMarketPrice) {
+                                const current = parseFloat(meta.regularMarketPrice);
+                                const prev = parseFloat(meta.chartPreviousClose || meta.previousClose || current);
+                                const chgPct = prev > 0 ? ((current - prev) / prev) * 100 : 0;
+                                liveMarketState.nasdaq.liveLoaded = true;
+                                flashPriceUpdate('nasdaq', current, chgPct, '');
+                                break;
+                            }
+                        }
+                    } catch (innerErr) {}
                 }
             } catch (e) {}
         }
 
+        // Subtle live micro-tick only after real NASDAQ price has loaded
         setInterval(() => {
-            const delta = (Math.random() - 0.49) * 3.2;
-            const nextNq = Math.max(1000, +(liveMarketState.nasdaq.price + delta).toFixed(2));
-            const nextChg = +(liveMarketState.nasdaq.change + (delta / nextNq) * 100).toFixed(2);
-            flashPriceUpdate('nasdaq', nextNq, nextChg, '');
-        }, 2500);
+            if (!liveMarketState.nasdaq.liveLoaded || liveMarketState.nasdaq.price <= 0) return;
+            const delta = (Math.random() - 0.5) * 1.25;
+            const nextNq = +(liveMarketState.nasdaq.price + delta).toFixed(2);
+            flashPriceUpdate('nasdaq', nextNq, liveMarketState.nasdaq.change, '');
+        }, 3000);
 
         function copyText(text, successMsg) {
             const tempInput = document.createElement('textarea');
